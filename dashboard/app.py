@@ -88,27 +88,22 @@ card(
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ============================================================
-# CARTOGRAPHY PREVIEW
+# CARTOGRAPHY
 # ============================================================
 st.markdown(
     f"""
     <p style="text-align: center; color:{YELLOW}; font-weight:700; font-size:1.1rem; margin-bottom:0.3rem;">
-        Cartography Preview
-    </p>
-    <p style="text-align: center; color:#9AA5B8; font-size:0.88rem; margin-bottom:0.8rem;">
-        Full-resolution posters are in the Project Report and GitHub repository.
+        Cartography
     </p>
     """,
     unsafe_allow_html=True,
 )
 
-img_col1, img_col2 = st.columns(2)
-with img_col1:
-    st.image(map_image("bengaluru_thumb.jpg"), use_container_width=True,
-              caption="True Color + Land Cover Classification")
-with img_col2:
-    st.image(map_image("bengaluru_ndvi_thumb.jpg"), use_container_width=True,
-              caption="NDVI & NDWI — Vegetation & Water Dynamics")
+st.image(map_image("bengaluru_poster.jpg"), use_container_width=True,
+          caption="True Color + Unsupervised Land Cover Classification, 2015 vs. 2025")
+st.markdown("<br>", unsafe_allow_html=True)
+st.image(map_image("bengaluru_ndvi_poster.jpg"), use_container_width=True,
+          caption="NDVI & NDWI — Vegetation & Water Dynamics, 2015 vs. 2025")
 
 st.markdown("<br>", unsafe_allow_html=True)
 st.markdown(
