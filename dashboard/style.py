@@ -16,8 +16,24 @@ BG_CARD    = "#1B212D"   # card background
 RED        = "#E4572E"   # primary accent — built-up / alert
 RED_LIGHT  = "#F2784F"   # hover / lighter accent
 BLUE       = "#3A86C8"   # secondary accent — water / data
+BLUE_LIGHT = "#8FC3E8"   # tint of blue — for category palettes
 YELLOW     = "#F4B740"   # tertiary accent — headings / highlight
+YELLOW_DARK = "#C98F1E"  # shade of yellow — for category palettes
+GREY       = "#8C8C99"   # neutral — unmatched / ambiguous categories
+GREY_DARK  = "#5A5A66"   # neutral, darker
 CREAM      = "#F2F0E8"   # primary text on dark background
+
+# Category color map for composition charts — anchored on the Red/Blue/Yellow
+# accent trio (tints/shades keep multi-category charts within the same family)
+CATEGORY_COLORS = {
+    "Water Bodies": BLUE,
+    "Dense Vegetation / Tree Canopy": BLUE_LIGHT,
+    "Dense Urban Built-up": RED,
+    "Sparse Vegetation / Scrub-Grassland": YELLOW,
+    "Bare / Fallow Ground": YELLOW_DARK,
+    "Mixed Impervious-Bare Surface (2025 only)": GREY,
+    "Ambiguous Dark Surface (2015 only)": GREY_DARK,
+}
 
 
 def inject_css():
@@ -26,6 +42,9 @@ def inject_css():
         <style>
         .stApp {{
             background-color: {BG_PRIMARY};
+        }}
+        .block-container {{
+            padding-top: 1.8rem !important;
         }}
         section[data-testid="stSidebar"] {{
             background-color: {BG_PANEL};
