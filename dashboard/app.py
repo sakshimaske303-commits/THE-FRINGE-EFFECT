@@ -2,6 +2,7 @@ import streamlit as st
 import os
 from style import inject_css, card, page_title, map_image, RED, BLUE, YELLOW, BG_CARD, BG_PANEL, CREAM
 import data as d
+from doc_viewer import render_doc_viewer
 
 st.set_page_config(
     page_title="The Fringe Effect | Bengaluru Land-Cover Case Study",
@@ -133,35 +134,26 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-doc_col1, doc_col2 = st.columns(2)
+_all_docs = [
+    {"label": "Executive Summary", "filename": "FE_Executive_Summary.pdf"},
+    {"label": "Project Report", "filename": "FE_Project_Report.pdf"},
+]
+_docs = [d for d in _all_docs if os.path.exists(os.path.join(BASE_DIR, "static", d["filename"]))]
+_missing = [d for d in _all_docs if d not in _docs]
 
-with doc_col1:
-    pdf_path = os.path.join(ROOT_DIR, "FE_Executive_Summary.pdf")
-    try:
-        with open(pdf_path, "rb") as f:
-            st.download_button(
-                label="⚡ Executive Summary",
-                data=f,
-                file_name="FE_Executive_Summary.pdf",
-                mime="application/pdf",
-                use_container_width=True
-            )
-    except FileNotFoundError:
-        st.warning("FE_Executive_Summary.pdf not found.")
-
-with doc_col2:
-    pdf_path = os.path.join(ROOT_DIR, "FE_Project_Report.pdf")
-    try:
-        with open(pdf_path, "rb") as f:
-            st.download_button(
-                label="📄 Project Report",
-                data=f,
-                file_name="FE_Project_Report.pdf",
-                mime="application/pdf",
-                use_container_width=True
-            )
-    except FileNotFoundError:
-        st.warning("FE_Project_Report.pdf not found.")
+if _docs:
+    render_doc_viewer(
+        docs=_docs,
+        colors={
+            "navy_dark": BG_PANEL,
+            "navy_med": BG_CARD,
+            "magenta": RED,
+            "teal": BLUE,
+            "text_light": CREAM,
+        },
+    )
+for d in _missing:
+    st.warning(f"{d['filename']} not found.")
 
 # ============================================================
 # FOOTER

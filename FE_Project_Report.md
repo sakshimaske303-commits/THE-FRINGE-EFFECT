@@ -2,6 +2,10 @@
 
 ## The Fringe Effect: Auditing a Decade of Land-Cover Transition and Cross-Resolution Bias in Bengaluru (2015–2025)
 
+### 🔗 Live Dashboard
+
+**[View the interactive dashboard →](https://the-fringe-effect-muxy7wgdmqfabg4oytfp4p.streamlit.app/)**
+
 ### Overview
 
 This case study examines how Bengaluru's peri-urban land cover transitioned over a ten-year window (2015–2025), using independently classified Landsat 8 (2015) and Sentinel-2 (2025) unsupervised classifications. Rather than presenting a single "urban sprawl consumed green cover" narrative, the study is designed to interrogate what a decade of land-cover change actually looks like when measured carefully — including where the data agrees with the conventional decline story, where it complicates it, and where the measurement method itself introduces artifacts that must be separated from real environmental change.
