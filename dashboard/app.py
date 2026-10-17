@@ -1,190 +1,67 @@
-import streamlit as st
 import os
-from style import inject_css, card, page_title, map_image, RED, BLUE, YELLOW, BG_CARD, BG_PANEL, CREAM
+
+import streamlit as st
+
 import data as d
 from doc_viewer import render_doc_viewer
+from style import BG_CARD, BG_PANEL, BLUE, CREAM, RED, YELLOW, card, inject_css, output_image
 
-st.set_page_config(
-    page_title="The Fringe Effect | Bengaluru Land-Cover Case Study",
-    page_icon="🌆",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+st.set_page_config(page_title="The Fringe Effect | Bengaluru 2015-2025", page_icon="🌆", layout="wide",
+                   initial_sidebar_state="expanded")
 inject_css()
+S = d.S
 
 st.markdown(
     f"""
     <div style="text-align:center; padding: 1.2rem 0 0.4rem 0;">
-        <div class="fe-badge" style="font-size:0.85rem;">REMOTE SENSING · LAND-COVER CHANGE · URBAN GEOGRAPHY</div>
+        <div class="fe-badge" style="font-size:0.85rem;">REMOTE SENSING · LANDSAT 8 · CHANGE DETECTION</div>
         <div class="fe-hero-title">THE FRINGE EFFECT</div>
-        <p style="color:{YELLOW}; font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.15rem; margin-top:0.2rem;">
-            A Decade of Land-Cover Transition and Cross-Resolution Bias Audit in Bengaluru ({d.YEAR_1}&ndash;{d.YEAR_2})
-        </p>
-        <p style="color:#9AA5B8; font-size:0.95rem;">Sakshi D. Maske &nbsp;·&nbsp; Bengaluru, Karnataka, India &nbsp;·&nbsp; Remote Sensing Case Study 01</p>
+        <p style="color:{YELLOW}; font-weight:700; font-size:1.15rem; margin-top:0.2rem;">
+            Where Bengaluru lost and gained greenness, 2015&ndash;2025</p>
+        <p style="color:#9AA5B8; font-size:0.95rem;">Sakshi D. Maske &nbsp;·&nbsp; Bangalore Urban district, {S['district_km2']:,} km²</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
-
 st.markdown("---")
 
-col1, col2, col3, col4 = st.columns(4)
-col1.metric("Water Bodies", f"+{d.CHANGE_PCT[0]}%", help=f"{d.AREA_2015_KM2[0]} → {d.AREA_2025_KM2[0]} sq km")
-col2.metric("Dense Vegetation", f"+{d.CHANGE_PCT[1]}%", help=f"{d.AREA_2015_KM2[1]} → {d.AREA_2025_KM2[1]} sq km")
-col3.metric("Dense Urban Built-up", f"+{d.CHANGE_PCT[2]}%", help=f"{d.AREA_2015_KM2[2]} → {d.AREA_2025_KM2[2]} sq km")
-col4.metric("Sparse Veg / Fallow", f"{d.CHANGE_PCT[3]}%", help=f"{d.AREA_2015_KM2[3]} → {d.AREA_2025_KM2[3]} sq km")
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Greenness loss", f"{S['loss_km2']} km²", help="Beyond the noise band of the unchanged city core")
+c2.metric("Loss 10–25 km from the centre", f"{S['loss_share_10_25km']:.0%}")
+c3.metric(f"Peak ring ({S['peak_loss_ring']} km)", f"{S['peak_loss_pct']}%", help="Share of the ring that lost greenness; 2.5% expected by chance")
+c4.metric("Open water, Jan–Apr", f"{S['water_km2_2015']} → {S['water_km2_2025']} km²")
 
 st.markdown("<br>", unsafe_allow_html=True)
+card("The question", """<p>Between 2015 and 2025, where did Bengaluru's land lose its green cover, where did it gain it,
+and how does that change with distance from the city centre?</p>""", badge="Question")
+card("How I measured it", f"""<p>Landsat 8 surface reflectance for January–April of both years, with the same cloud
+mask and median composite. I matched 2015 to 2025 on solidly built-up pixels in the inner 5 km and used NDVI change in
+those same unchanged pixels as the noise floor: 95% of them lie between {S['core_band'][0]:+.2f} and {S['core_band'][1]:+.2f}.
+Only change outside that band counts. Dynamic World describes what the changed ground is in 2025.</p>""", badge="Method")
+now = S["loss_now_by_dynamic_world"]
+card("The answer", f"""<p>The loss forms a ring. {S['loss_share_10_25km']:.0%} of all greenness loss lies 10–25 km from the
+centre and it peaks in the {S['peak_loss_ring']} km ring ({S['peak_loss_pct']}% of the land, against 2.5% by chance).
+{now['Built-up']:.0%} of the ground that lost greenness is built-up in 2025. The inner city barely changed, and beyond
+20 km gains outweigh losses.</p>""", badge="Finding")
 
-# ============================================================
-# THREE CARDS
-# ============================================================
-card(
-    "The Question",
-    """
-    <p>The conventional Bengaluru narrative is simple: urban sprawl is paving over the city's green
-    peri-urban fringe. This case study tests that story carefully, using two independently classified
-    satellite layers a decade apart, rather than assuming the answer. Does the data show a clean
-    "green cover lost to concrete" story &mdash; or something more complicated, where measurement
-    method and real land-cover change are tangled together and need to be pulled apart?</p>
-    """,
-    badge="Research Question",
-)
+st.image(output_image("fringe_effect_poster.png"), use_container_width=True)
 
-card(
-    "The Approach",
-    f"""
-    <p>Independent unsupervised K-means classification of {d.SENSOR_1} ({d.YEAR_1}) and {d.SENSOR_2}
-    ({d.YEAR_2}) imagery, each decoded by manually cross-referencing cluster IDs against true-color
-    basemaps at multiple locations per cluster &mdash; not assumed from color alone. Ambiguous clusters
-    were resolved using NDVI/NDWI spectral evidence rather than forced into a clean label. Because the
-    two years use different sensor resolutions (30 m vs. 10 m), a second resolution-matched "common
-    mask" pipeline was built specifically to test whether the headline trends are real or a resolution
-    artefact.</p>
-    """,
-    badge="Methodology",
-)
-
-card(
-    "Headline Finding",
-    f"""
-    <p style="font-size:1.4rem; color:{YELLOW}; font-weight:800; margin-bottom:0.2rem;">
-        ~{d.SPARSE_VEG_NET_LOSS_KM2} sq km lost
-    </p>
-    <p style="color:#9AA5B8; margin-top:0;">from sparse-vegetation/fallow fringe land, {d.YEAR_1}&ndash;{d.YEAR_2}</p>
-    <hr>
-    <p style="font-size:1.4rem; color:{YELLOW}; font-weight:800; margin-bottom:0.2rem;">
-        +{d.URBAN_NET_GAIN_KM2} sq km urban &nbsp;|&nbsp; +{d.DENSE_VEG_NET_GAIN_KM2} sq km dense vegetation
-    </p>
-    <p style="color:#9AA5B8; margin-top:0;">the lost fringe land split between two very different outcomes, not one</p>
-    <hr>
-    <p style="font-size:1.4rem; color:{YELLOW}; font-weight:800; margin-bottom:0.2rem;">
-        Not a resolution artefact
-    </p>
-    <p style="color:#9AA5B8; margin-top:0;">a resolution-matched robustness check strengthens, not weakens, the water-body and vegetation increases</p>
-    """,
-    badge="At A Glance",
-)
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-# ============================================================
-# CARTOGRAPHY
-# ============================================================
-st.markdown(
-    f"""
-    <p style="text-align: center; color:{YELLOW}; font-weight:700; font-size:1.1rem; margin-bottom:0.3rem;">
-        Cartography
-    </p>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.image(map_image("bengaluru_poster.jpg"), use_container_width=True,
-          caption="True Color + Unsupervised Land Cover Classification, 2015 vs. 2025")
-st.markdown("<br>", unsafe_allow_html=True)
-st.image(map_image("bengaluru_ndvi_poster.jpg"), use_container_width=True,
-          caption="NDVI & NDWI — Vegetation & Water Dynamics, 2015 vs. 2025")
-
-st.markdown("<br>", unsafe_allow_html=True)
-st.markdown(
-    f"""
-    <p style="text-align:center; color:#9AA5B8; font-size:0.9rem;">
-        Use the sidebar to navigate — Findings &amp; Robustness has the full comparison table, charts,
-        and the resolution-bias check. (Author and GitHub link are at the bottom of this page.)
-    </p>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-# ============================================================
-# DOCUMENTATION — Executive Summary + Project Report only
-# ============================================================
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))   # .../dashboard
-ROOT_DIR = os.path.dirname(BASE_DIR)                     # repo root
+st.markdown(f"<p style='text-align:center; color:{YELLOW}; font-weight:700; font-size:1.1rem;'>Documentation</p>",
+            unsafe_allow_html=True)
+BASE = os.path.dirname(os.path.abspath(__file__))
+docs = [x for x in [{"label": "Project Report", "filename": "FE_Project_Report.pdf"}]
+        if os.path.exists(os.path.join(BASE, "static", x["filename"]))]
+if docs:
+    render_doc_viewer(docs=docs, colors={"navy_dark": BG_PANEL, "navy_med": BG_CARD, "magenta": RED, "teal": BLUE,
+                                         "text_light": CREAM})
 
 st.markdown(
     f"""
-    <p style="text-align: center; color:{YELLOW}; font-weight:700; font-size:1.1rem; margin-bottom:0.5rem;">
-        Documentation
-    </p>
-    """,
-    unsafe_allow_html=True,
-)
-
-_all_docs = [
-    {"label": "Executive Summary", "filename": "FE_Executive_Summary.pdf"},
-    {"label": "Project Report", "filename": "FE_Project_Report.pdf"},
-]
-_docs = [d for d in _all_docs if os.path.exists(os.path.join(BASE_DIR, "static", d["filename"]))]
-_missing = [d for d in _all_docs if d not in _docs]
-
-if _docs:
-    render_doc_viewer(
-        docs=_docs,
-        colors={
-            "navy_dark": BG_PANEL,
-            "navy_med": BG_CARD,
-            "magenta": RED,
-            "teal": BLUE,
-            "text_light": CREAM,
-        },
-    )
-for d in _missing:
-    st.warning(f"{d['filename']} not found.")
-
-# ============================================================
-# FOOTER
-# ============================================================
-st.markdown(
-    f"""
-    <div style='
-        background-color:rgba(228, 87, 46, 0.08);
-        border: 2px solid {RED};
-        border-radius: 14px;
-        padding: 28px 32px;
-        margin-top: 2.5rem;
-        text-align: center;
-    '>
-        <p style='font-size:2rem; font-weight:800; color:{YELLOW}; margin-bottom:4px;'>
-            Sakshi D. Maske
-        </p>
-        <p style='font-size:1.05rem; color:#9AA5B8; margin-top:0; margin-bottom:18px;'>
-            Independent Geospatial Researcher
-        </p>
-        <a href='https://github.com/sakshimaske303-commits/THE-FRINGE-EFFECT' target='_blank' class='fe-footer-link' style='
-            display:inline-block;
-            background-color:{RED};
-            padding:12px 26px;
-            border-radius:8px;
-            text-decoration:none;
-        '>
-            <span style='color:{CREAM} !important; font-weight:700; font-size:1rem;'>
-                🔗 View Full Project on GitHub
-            </span>
-        </a>
+    <div style='border: 2px solid {RED}; border-radius: 14px; padding: 24px; margin-top: 2rem; text-align: center;'>
+        <p style='font-size:1.8rem; font-weight:800; color:{YELLOW}; margin-bottom:4px;'>Sakshi D. Maske</p>
+        <a href='https://github.com/sakshimaske303-commits/THE-FRINGE-EFFECT' target='_blank' class='fe-footer-link'
+           style='display:inline-block; background-color:{RED}; padding:10px 24px; border-radius:8px; text-decoration:none;'>
+           <span style='color:{CREAM} !important; font-weight:700;'>Code and data on GitHub</span></a>
     </div>
     """,
     unsafe_allow_html=True,

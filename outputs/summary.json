@@ -1,0 +1,31 @@
+{
+  "district_km2": 2181.5,
+  "common_km2": 2181.5,
+  "core_band": [
+    -0.164,
+    0.146
+  ],
+  "loss_km2": 175.9,
+  "gain_km2": 172.6,
+  "loss_km2_above_chance": 121.3,
+  "gain_km2_above_chance": 118.1,
+  "loss_now_by_dynamic_world": {
+    "Water": 0.107,
+    "Trees": 0.033,
+    "Open vegetation and cropland": 0.173,
+    "Built-up": 0.657,
+    "Bare ground": 0.03
+  },
+  "gain_now_by_dynamic_world": {
+    "Water": 0.039,
+    "Trees": 0.319,
+    "Open vegetation and cropland": 0.222,
+    "Built-up": 0.419,
+    "Bare ground": 0.001
+  },
+  "peak_loss_ring": "15-20",
+  "peak_loss_pct": 11.5,
+  "loss_share_10_25km": 0.795,
+  "water_km2_2015": 13.3,
+  "water_km2_2025": 28.8
+}

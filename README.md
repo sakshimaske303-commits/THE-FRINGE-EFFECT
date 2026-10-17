@@ -1,111 +1,72 @@
-# THE FRINGE EFFECT
-### Auditing a Decade of Land-Cover Transition and Cross-Resolution Bias in Bengaluru (2015–2025)
+# The Fringe Effect: where Bengaluru lost and gained greenness, 2015–2025
 
-Remote Sensing Case Study 01
+**[Live dashboard](https://the-fringe-effect-muxy7wgdmqfabg4oytfp4p.streamlit.app/)**
 
-### 🔗 Live Dashboard
+A short remote-sensing case study of Bangalore Urban district (2,181.5 km²). The question is simple: between 2015 and 2025, where did the land lose its green cover, where did it gain it, and how does that change with distance from the city centre?
 
-**[View the interactive dashboard →](https://the-fringe-effect-muxy7wgdmqfabg4oytfp4p.streamlit.app/)**
+![poster](outputs/fringe_effect_poster.png)
 
-## Overview
+## Answer
 
-This case study examines how Bengaluru's peri-urban land cover transitioned over a ten-year window (2015–2025), using independently classified Landsat 8 (2015) and Sentinel-2 (2025) unsupervised classifications. Rather than presenting a single "urban sprawl consumed green cover" narrative, the study is designed to interrogate what a decade of land-cover change actually looks like when measured carefully — including where the data agrees with the conventional decline story, where it complicates it, and where the measurement method itself introduces artifacts that must be separated from real environmental change.
+The loss forms a ring. 80% of all greenness loss lies 10–25 km from the centre. It peaks in the 15–20 km ring, where 11.5% of the land lost greenness beyond the noise level, against 2.5% expected by chance. Two-thirds of that ground is built-up in 2025. The inner city barely changed. Beyond 20 km, gains outweigh losses. Open water in the dry season doubled, from 13.3 to 28.8 km².
 
-The project treats two things as equally important deliverables: a set of cartographically polished comparison maps for a remote-sensing portfolio, and a transparent, reproducible quantitative pipeline (QGIS + Python/rasterio) that documents every classification ambiguity encountered and how it was resolved, rather than smoothing over the messiness of real unsupervised classification work.
+| Distance from the centre | 0–5 | 5–10 | 10–15 | 15–20 | 20–25 | 25–30 | 30–35 | 35–40 km |
+|---|---|---|---|---|---|---|---|---|
+| Greenness loss, % of ring | 2.5 | 5.4 | 10.2 | **11.5** | 7.2 | 5.5 | 4.0 | 6.5 |
+| Greenness gain, % of ring | 2.9 | 4.5 | 6.1 | 6.8 | 9.1 | **13.5** | 10.3 | 9.8 |
+| Loss that is built-up in 2025, % | 89 | 72 | 80 | 72 | 49 | 45 | 39 | 33 |
 
-## Objectives
+## How I measured it
 
-1. Independently decode and quantify land-cover categories (water, dense vegetation, urban built-up, sparse vegetation/fallow land, bare ground) for 2015 and 2025 using unsupervised K-means classification, cross-referenced against same-date true-color imagery.
-2. Resolve ambiguous or spectrally-mixed clusters — rather than forcing every cluster into a clean single-category label — using spectral indices (NDWI, NDVI) to make principled, data-driven reclassification decisions.
-3. Build a validated, boundary-clipped area comparison between 2015 and 2025 that accounts for independently-generated cluster IDs across years.
-4. Map the specific transition pathway of Bengaluru's peri-urban fringe: quantify how much former sparse-vegetation/fallow land converted into urban built-up versus dense vegetation over the decade.
-5. Identify and explicitly quantify a resolution-bias effect arising from comparing a 30m Landsat-based classification (2015) against a 10m Sentinel-2-based classification (2025), particularly its impact on measured water body and fine vegetation change.
-6. Produce a portfolio-quality set of comparison maps, charts, and a documented methodology suitable for public presentation, with all data-quality limitations disclosed rather than hidden.
+1. **One sensor, one season.** I use Landsat 8 surface reflectance for January–April 2015 and January–April 2025, with the same cloud mask and median composite (`scripts/00_gee_export.js`). The study area is fully covered in both years.
+2. **Radiometric matching.** The 2025 composite is slightly darker than the 2015 one, even over unchanged city blocks. I match 2015 to 2025 band by band on pseudo-invariant pixels (Schott et al., 1988). These are 73,964 pixels that are solidly built-up in the inner 5 km. The fit is a reduced major axis, which keeps the spread of each band.
+3. **A noise floor from ground that did not change.** NDVI change in those same core pixels shows how much two composites differ when nothing happens: 95% of them lie between −0.16 and +0.15. A pixel elsewhere counts as greenness loss or gain only outside that band. By construction, 2.5% of unchanged land falls on each side by chance.
+4. **Rings.** I count loss and gain in 5 km rings around Vidhana Soudha.
+5. **What the changed ground is now.** Dynamic World (Brown et al., 2022) gives the 2025 land-cover label of each changed pixel. I use it only to describe the 2025 state, never for 2015.
+6. **Open water.** Water is counted where MNDWI > 0 (Xu, 2006) in each year.
 
-## Data Sources
+I run the whole analysis with one command, `python run_all.py`, on the three exported tifs in `data/`.
 
-- **2015 layer:** Landsat 8 OLI/TIRS Collection 2, Level-2 Surface Reflectance; Jan–Apr 2015 median composite; <15% cloud filter; 30m resolution; bands SR_B2–SR_B7 + NDVI + NDWI; EPSG:4326; processed via Google Earth Engine + QGIS.
-- **2025 layer:** Sentinel-2 Level-2A Surface Reflectance (Copernicus/ESA); Jan–Apr 2025 median composite; <10% cloud filter; 10m resolution; bands B2–B12 + NDVI + NDWI; EPSG:4326; processed via Google Earth Engine + QGIS.
-- **Classification method (both years):** unsupervised K-means clustering (`ee.Clusterer.wekaKMeans`), 8 requested clusters.
-- **Boundary:** `Bengaluru_Urban_Boundary.shp` (Bangalore Urban District, FAO GAUL Level-2).
+## How I checked it
 
-## Key Findings
+- **The core behaves as it should.** In the inner 5 km, loss is 2.5% and gain 2.9%, the chance level. This is partly by construction: the band is set on that same core.
+- **Method choices do not move the ring.** The loss profile barely changes with or without radiometric matching, or with a 7.5 km core instead of 5 km. With a stricter 1–99% band, every value roughly halves (chance is then 1%), but the peak stays at 15–20 km. All four versions are in `outputs/rings_variants.csv`.
+- **Loss means building.** 66% of the ground that lost greenness is built-up in 2025, 17% is open vegetation or cropland, and 11% is water: lake beds that carried vegetation in January–April 2015 and were under water in 2025.
 
-| Category | 2015 (sq km) | 2025 (sq km) | Change |
-|---|---|---|---|
-| Water Bodies | 17.16 | 36.82 | +114.6% |
-| Dense Vegetation/Tree Canopy | 365.43 | 557.10 | +52.4% |
-| Dense Urban Built-up | 303.92 | 502.24 | +65.3% |
-| Sparse Vegetation/Scrub-Grassland | 1040.53 | 488.05 | −53.1% |
-| Bare/Fallow Ground | 276.62 | 235.87 | −14.7% |
-| Mixed Impervious-Bare (2025 only) | — | 52.08 | n/a |
-| Ambiguous Dark Surface (2015 only) | 55.19 | — | n/a |
+## Limits
 
-The dominant signal is a large-scale conversion of former sparse-vegetation/fallow fringe land (a net loss of ~552 sq km from that category) into both urban built-up (+198 sq km) and dense vegetation (+192 sq km) — consistent with peri-urban development on one side and tree-cover maturation/greening on the other, rather than a simple "green space paved over" story.
+- **The noise band comes from built-up pixels.** Vegetation responds more to rainfall from year to year than concrete does. So the gains in the outer rings are the least certain result: part of them can be a greener season rather than more trees. 42% of the gain pixels are built-up in 2025, which points to gardens and trees maturing inside settlements, or to Dynamic World calling mixed suburbs built-up.
+- **Two dates, not a trend.** Water depends on the preceding monsoon, so the doubling of open water is a statement about January–April 2025 against January–April 2015, not about lake area in general.
+- **Greenness is not land use.** NDVI loss shows that vegetation signal disappeared. Dynamic World's 2025 label shows what is there now. There is no field validation.
+- **30 m pixels.** Small plots and narrow roads are mixed with their surroundings.
 
-Because the two years use different sensor resolutions (30m vs. 10m), a resolution-matched **common-mask robustness check** was built specifically to test whether the water-body and dense-vegetation increases are real or a resolution artifact. Restricting both years to an identical 1824.13 sq km analyzable area, both trends *strengthened* rather than shrank (Water Bodies: +114.6% → +131.6%; Dense Vegetation: +52.4% → +119.0%), while Dense Urban Built-up and Sparse Vegetation remained roughly stable. This weakens the pure resolution-artifact explanation for those two counter-narrative trends, though a residual resolution effect cannot be fully ruled out given the resampling-based (rather than native re-classification) nature of the check. Full methodology, including cluster-decoding steps and flagged limitations, is documented in `FE_Project_Report.md`.
+## My first version, and why I replaced it
 
-## Repository Structure
+My first version compared two separate K-means classifications: Landsat 8 at 30 m for 2015 and Sentinel-2 at 10 m for 2025, each labelled by eye. It reported sparse vegetation falling 53% and dense vegetation rising 52%. That design could not support those numbers, for four reasons:
 
-```
-THE_FRINGE_EFFECT_CLEAN/
-├── boundary/                       # Bengaluru_Urban_Boundary shapefile
-├── dashboard/                      # Streamlit app
-│   ├── app.py                      # Landing page
-│   ├── data.py                     # Central results store (figures transcribed from outputs/)
-│   ├── doc_viewer.py               # In-app PDF viewer component
-│   ├── style.py                    # Theme/palette
-│   ├── pages/
-│   │   ├── 1_Findings_and_Robustness.py
-│   │   └── 2_Explore_Trends.py
-│   ├── assets/                     # Cartography images
-│   ├── static/                     # Served PDFs (Executive Summary, Project Report)
-│   └── requirements.txt            # Dashboard-only dependencies
-├── scripts/                        # Area-quantification & robustness pipeline
-│   ├── cluster_area_2015_clipped.py
-│   ├── cluster_area_2025.py
-│   ├── cluster_area_2025_clipped.py
-│   ├── compare_2015_2025.py
-│   ├── common_mask_comparison.py
-│   ├── fix_2015_transitional.py
-│   ├── fix_2015_water.py
-│   ├── check_nodata_gap.py         # v1 — superseded by v2 (see note below)
-│   └── check_nodata_gap_v2.py      # v2 — corrected to measure against the true boundary polygon area
-├── outputs/                        # Pipeline CSV outputs (feeds dashboard/data.py)
-├── FE_Executive_Summary.pdf
-├── FE_Project_Report.md / .pdf     # Full methodology + development log
-├── requirements.txt                # Root pipeline dependencies (this file)
-└── .gitignore
-```
+- About 503 of the 552 km² "loss" came from relabelling one 2015 cluster.
+- Clusters from two sensors do not mean the same thing.
+- Cluster ID 0 was treated as cloud NoData although it was one of the eight clusters.
+- The "resolution-matched" check resampled the 10 m map, so it could not test resolution.
 
-**Note on `check_nodata_gap.py`:** an earlier version of this diagnostic measured NoData percentage against the boundary shapefile's rectangular bounding box, which overstates the true gap for an irregular district shape. `check_nodata_gap_v2.py` is the corrected version — it measures against the boundary polygon's actual area instead, and is the authoritative script. The v1 file is kept for the development trail but was not used for any reported figure.
+This version uses one sensor, one season and no classification of 2015 at all.
 
-## Tech Stack
+## Files
 
-- **Classification & indices:** Google Earth Engine (`ee.Clusterer.wekaKMeans`), QGIS
-- **Analysis pipeline:** Python — `rasterio`, `geopandas`, `numpy`, `pandas`
-- **Dashboard:** Streamlit, Plotly
+- `scripts/00_gee_export.js`: Earth Engine export of the two Landsat 8 composites and the Dynamic World labels
+- `scripts/01_prepare.py`: clip to the district, indices, true-colour previews
+- `scripts/02_change.py`: radiometric matching, core noise band, rings, variants, water, `outputs/summary.json`
+- `scripts/03_figures.py`: maps, ring profile, poster, interactive plots
+- `dashboard/`: Streamlit app that reads `outputs/`
+- `boundary/`: Bangalore Urban district (FAO GAUL level 2)
 
-## Running Locally
+## References
 
-```bash
-git clone https://github.com/sakshimaske303-commits/THE-FRINGE-EFFECT.git
-cd THE-FRINGE-EFFECT
-
-# To rerun the analysis pipeline (needs the raw rasters, excluded via .gitignore):
-pip install -r requirements.txt
-python scripts/cluster_area_2015_clipped.py
-
-# To run the dashboard:
-pip install -r dashboard/requirements.txt
-streamlit run dashboard/app.py
-```
+- Brown, C. F., Brumby, S. P., Guzder-Williams, B., et al. (2022). Dynamic World, near real-time global 10 m land use land cover mapping. *Scientific Data*, 9, 251.
+- Schott, J. R., Salvaggio, C., & Volchok, W. J. (1988). Radiometric scene normalization using pseudoinvariant features. *Remote Sensing of Environment*, 26(1), 1–16.
+- Tucker, C. J. (1979). Red and photographic infrared linear combinations for monitoring vegetation. *Remote Sensing of Environment*, 8(2), 127–150.
+- Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhance open water features in remotely sensed imagery. *International Journal of Remote Sensing*, 27(14), 3025–3033.
 
 ## Author
 
-**Sakshi D. Maske**
-Independent Geospatial Researcher
-
-## License
-
-This project is licensed under CC BY 4.0 — you are free to share and adapt this work for any purpose, including commercially, with attribution.
+Sakshi D. Maske · CC BY 4.0

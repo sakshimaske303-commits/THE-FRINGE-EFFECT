@@ -1,11 +1,4 @@
-"""
-style.py — Shared visual language for The Fringe Effect dashboard.
-
-Palette: Red / Blue / Yellow accents on a dark background — kept deliberately
-distinct from the other portfolio dashboards so this case study reads as its
-own thing, while reusing the exact same component architecture (inject_css,
-card, page_title, map_image) for structural consistency across the portfolio.
-"""
+# colours, CSS and small layout helpers for the dashboard
 import os
 import streamlit as st
 
@@ -23,17 +16,15 @@ GREY       = "#8C8C99"   # neutral — unmatched / ambiguous categories
 GREY_DARK  = "#5A5A66"   # neutral, darker
 CREAM      = "#F2F0E8"   # primary text on dark background
 
-# Category color map for composition charts — anchored on the Red/Blue/Yellow
-# accent trio (tints/shades keep multi-category charts within the same family)
-CATEGORY_COLORS = {
-    "Water Bodies": BLUE,
-    "Dense Vegetation / Tree Canopy": BLUE_LIGHT,
-    "Dense Urban Built-up": RED,
-    "Sparse Vegetation / Scrub-Grassland": YELLOW,
-    "Bare / Fallow Ground": YELLOW_DARK,
-    "Mixed Impervious-Bare Surface (2025 only)": GREY,
-    "Ambiguous Dark Surface (2015 only)": GREY_DARK,
+CLASS_COLORS = {
+    "Water": "#2f7fd1",
+    "Trees": "#2e7d32",
+    "Open vegetation and cropland": "#c9d36a",
+    "Built-up": "#d7301f",
+    "Bare ground": "#b08d63",
 }
+LOSS = "#E4572E"
+GAIN = "#2E9E5B"
 
 
 def inject_css():
@@ -160,8 +151,6 @@ def card(title: str, body_html: str, badge: str = None):
     )
 
 
-def map_image(filename):
-    """Resolve a static image path relative to this file's assets/ folder —
-    works both locally and on Streamlit Cloud regardless of working directory."""
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(base_dir, "assets", filename)
+def output_image(filename):
+    """path of a figure in the repository's outputs/ folder"""
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", filename)

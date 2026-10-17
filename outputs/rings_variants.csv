@@ -1,0 +1,33 @@
+variant,ring_km,loss_pct,gain_pct
+main,0-5,2.5,2.9
+main,5-10,5.4,4.5
+main,10-15,10.2,6.1
+main,15-20,11.5,6.8
+main,20-25,7.2,9.1
+main,25-30,5.5,13.5
+main,30-35,4.0,10.3
+main,35-40,6.5,9.8
+no radiometric matching,0-5,2.7,2.7
+no radiometric matching,5-10,5.4,4.5
+no radiometric matching,10-15,10.3,6.1
+no radiometric matching,15-20,11.5,7.0
+no radiometric matching,20-25,7.3,9.3
+no radiometric matching,25-30,5.5,13.5
+no radiometric matching,30-35,3.9,10.6
+no radiometric matching,35-40,6.5,10.2
+core 7.5 km,0-5,2.2,3.1
+core 7.5 km,5-10,4.8,4.5
+core 7.5 km,10-15,9.2,6.2
+core 7.5 km,15-20,10.4,6.8
+core 7.5 km,20-25,6.5,8.9
+core 7.5 km,25-30,4.9,13.3
+core 7.5 km,30-35,3.5,10.1
+core 7.5 km,35-40,5.8,9.6
+stricter band (1-99%),0-5,1.0,1.2
+stricter band (1-99%),5-10,2.7,2.4
+stricter band (1-99%),10-15,5.0,3.4
+stricter band (1-99%),15-20,5.4,3.6
+stricter band (1-99%),20-25,3.5,4.9
+stricter band (1-99%),25-30,2.3,7.1
+stricter band (1-99%),30-35,1.4,5.5
+stricter band (1-99%),35-40,2.3,4.9
