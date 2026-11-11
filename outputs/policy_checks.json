@@ -1,0 +1,10 @@
+{
+  "bbmp_km2": 711.6,
+  "bbmp_share_of_area": 0.324,
+  "bbmp_share_of_loss": 0.324,
+  "band4_area_km2": 871.1,
+  "band4_share_of_area": 0.399,
+  "band4_share_of_loss": 0.559,
+  "peak_edge_band": "0 to 2",
+  "peak_edge_loss_pct": 13.3
+}
