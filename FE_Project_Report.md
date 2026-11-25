@@ -2,13 +2,13 @@
 
 **[Live dashboard](https://the-fringe-effect-muxy7wgdmqfabg4oytfp4p.streamlit.app/)**
 
-A short remote-sensing case study of Bangalore Urban district (2,181.5 km²). The question is simple: between 2015 and 2025, where did the land lose its green cover, where did it gain it, and how does that change with distance from the city centre? I then ask two policy questions of the same map: which authorities govern the ground where the loss happens, and what a "no net loss" rule for urban green space would need in order to see it.
+A short remote-sensing case study of Bangalore Urban district (2,181.5 km²). I wanted to know where the land lost its green cover between 2015 and 2025, where it gained it, and how that changes with distance from the city centre. Then I asked two policy questions of the same map. Who governs the ground where the loss happens? And what would a "no net loss" rule for urban green space need in order to see it?
 
 ![poster](outputs/fringe_effect_poster.png)
 
 ## Answer
 
-The loss forms a ring. 80% of all greenness loss lies 10–25 km from the centre. It peaks in the 15–20 km ring, where 11.5% of the land lost greenness beyond the noise level (95% interval 10.5–12.6%), against 2.5% expected by chance; the 10–15 km ring (10.2%, 9.0–11.5%) is not clearly lower, so the peak is a 10–20 km band. Two-thirds of all the ground that lost greenness is built-up in 2025. The loss is highest in the 2 km just outside the municipal (BBMP) boundary, and two-thirds of it lies outside that boundary. The inner city barely changed. Beyond 20 km, gains outweigh losses. Open water in the dry season doubled, from 13.3 to 28.8 km².
+The loss forms a ring. 80% of all greenness loss lies 10–25 km from the centre. It peaks in the 15–20 km ring, where 11.5% of the land lost greenness beyond the noise level (95% interval 10.5–12.6%), against 2.5% expected by chance. The 10–15 km ring (10.2%, 9.0–11.5%) is not clearly lower, so the peak is a 10–20 km band. Two-thirds of all the ground that lost greenness is built-up in 2025. The loss is highest in the 2 km just outside the municipal (BBMP) boundary, and two-thirds of it lies outside that boundary. The inner city barely changed. Beyond 20 km, gains outweigh losses. Open water in the dry season doubled, from 13.3 to 28.8 km².
 
 | Distance from the centre | 0–5 | 5–10 | 10–15 | 15–20 | 20–25 | 25–30 | 30–35 | 35–40 km |
 |---|---|---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ The loss forms a ring. 80% of all greenness loss lies 10–25 km from the centre
 
 1. **One sensor, one season.** I use Landsat 8 surface reflectance for January–April 2015 and January–April 2025, with the same cloud mask and median composite (`scripts/00_gee_export.js`). The study area is fully covered in both years.
 2. **Radiometric matching.** The 2025 composite is slightly darker than the 2015 one, even over unchanged city blocks. I match 2015 to 2025 band by band on pseudo-invariant pixels (Schott et al., 1988). These are 73,964 pixels that are solidly built-up in the inner 5 km. The fit is a reduced major axis, which keeps the spread of each band.
-3. **A noise floor from ground that did not change.** NDVI change in those same core pixels shows how much two composites differ when nothing happens: 95% of them lie between −0.16 and +0.15. A pixel elsewhere counts as greenness loss or gain only outside that band. By construction, 2.5% of unchanged land falls on each side by chance.
+3. **A noise floor from ground that did not change.** NDVI change in those same core pixels shows how much two composites differ when nothing happens. 95% of them lie between −0.16 and +0.15. A pixel elsewhere counts as greenness loss or gain only outside that band. By construction, 2.5% of unchanged land falls on each side by chance.
 4. **Rings.** I count loss and gain in 5 km rings around Vidhana Soudha.
 5. **What the changed ground is now.** Dynamic World (Brown et al., 2022) gives the 2025 land-cover label of each changed pixel. I use it only to describe the 2025 state, never for 2015.
 6. **Open water.** Water is counted where MNDWI > 0 (Xu, 2006) in each year.
@@ -29,13 +29,13 @@ I run the whole analysis with one command, `python run_all.py`, on the three exp
 
 ## How I checked it
 
-- **The core behaves as it should.** In the inner 5 km, loss is 2.5% and gain 2.9%, the chance level. This is partly by construction: the band is set on that same core.
+- **The core behaves as it should.** In the inner 5 km, loss is 2.5% and gain 2.9%, the chance level. This is partly by construction, because the band is set on that same core.
 - **Method choices do not move the ring.** The loss profile barely changes with or without radiometric matching, or with a 7.5 km core instead of 5 km. With a stricter 1–99% band, every value roughly halves (chance is then 1%), but the peak stays at 15–20 km. All four versions are in `outputs/rings_variants.csv`.
-- **Loss means building.** 66% of the ground that lost greenness is built-up in 2025, 17% is open vegetation or cropland, and 11% is water: lake beds that carried vegetation in January–April 2015 and were under water in 2025.
+- **Loss means building.** 66% of the ground that lost greenness is built-up in 2025, 17% is open vegetation or cropland, and 11% is water. These are lake beds that had vegetation in January–April 2015 and were under water in 2025.
 
 ## How sure the ring is
 
-Neighbouring pixels are not independent: a new layout or a quarry covers many of them at once, so counting 30 m pixels as separate draws would make the ring shares look far more precise than they are. I resample square blocks of 1.5 km within each ring, 2,000 times (`scripts/04_policy_checks.py`, `outputs/ring_ci.csv`).
+Neighbouring pixels are not independent. A new layout or a quarry covers many of them at once, so if I count 30 m pixels as separate draws, the ring shares look far more precise than they are. I resample square blocks of 1.5 km within each ring, 2,000 times (`scripts/04_policy_checks.py`, `outputs/ring_ci.csv`).
 
 | Distance from the centre | 0–5 | 5–10 | 10–15 | 15–20 | 20–25 | 25–30 | 30–35 | 35–40 km |
 |---|---|---|---|---|---|---|---|---|
@@ -44,11 +44,11 @@ Neighbouring pixels are not independent: a new layout or a quarry covers many of
 
 - The inner 5 km sits at the chance level, and the rings inside 10 km and beyond 20 km are clearly below the 10–20 km band.
 - The 15–20 km ring has the highest share, but its interval overlaps that of the 10–15 km ring. The data support a peak band at 10–20 km, not a peak in one ring.
-- With 3 km blocks the intervals widen a little (15–20 km: 9.9–13.2%) and the reading does not change.
+- With 3 km blocks the intervals widen a little (for 15–20 km, 9.9–13.2%) and the reading does not change.
 
 ## Who governs the frontier
 
-Distance from Vidhana Soudha is geography. The boundary of the municipal corporation, the Bruhat Bengaluru Mahanagara Palike (BBMP), is governance: inside it the corporation runs the city; outside it the land falls under village panchayats, smaller towns and other planning bodies. I use the 198-ward BBMP map that applied from 2010 to 2023 (711.6 km²) and measure each pixel's distance to its edge (`outputs/bbmp_edge.csv`, `outputs/bbmp_edge.png`).
+Distance from Vidhana Soudha is geography. The boundary of the municipal corporation, the Bruhat Bengaluru Mahanagara Palike (BBMP), is governance. Inside it the corporation runs the city. Outside it the land falls under village panchayats, smaller towns and other planning bodies. I use the 198-ward BBMP map that applied from 2010 to 2023 (711.6 km²) and measure each pixel's distance to its edge (`outputs/bbmp_edge.csv`, `outputs/bbmp_edge.png`).
 
 | Distance from the BBMP boundary (km) | −6 to −4 | −4 to −2 | −2 to 0 | 0 to 2 | 2 to 4 | 4 to 6 | 6 to 8 |
 |---|---|---|---|---|---|---|---|
@@ -59,28 +59,28 @@ Negative distances are inside BBMP.
 - Loss is highest in the 2 km just outside the boundary: 13.3%, against 10.8% in the 2 km just inside.
 - 56% of all greenness loss lies within 4 km of the boundary on either side, a band that covers 40% of the district.
 - BBMP covers 32.4% of the district's land and holds the same 32.4% of its greenness loss, so two-thirds of the loss lies outside the corporation.
-- At the same distance from the centre there is no consistent jump at the boundary: at 12–14 km, land outside lost more (14.6% against 9.4%); at 16–20 km, the outer wards inside BBMP lost more (18–23% against 10%) (`outputs/bbmp_same_distance.csv`).
+- At the same distance from the centre there is no consistent jump at the boundary. At 12–14 km, land outside lost more (14.6% against 9.4%). At 16–20 km, the outer wards inside BBMP lost more (18–23% against 10%) (`outputs/bbmp_same_distance.csv`).
 
-So the frontier straddles the municipal boundary rather than stopping at it. This is a comparison, not an estimate of what municipal status does: the boundary was drawn around places that were already urbanising. What it does show is where the loss falls administratively. Under the Greater Bengaluru Governance Act, 2024, in force from May 2025, the Greater Bengaluru Authority takes over planning for the former BBMP area, divided among several corporations. A plan or a monitoring rule that stops at that line would leave out two-thirds of the greenness loss measured here.
+So the frontier straddles the municipal boundary rather than stopping at it. This is a comparison, not an estimate of what municipal status does, because the boundary was drawn around places that were already urbanising. What it does show is where the loss falls administratively. Under the Greater Bengaluru Governance Act, 2024, in force from May 2025, the Greater Bengaluru Authority takes over planning for the former BBMP area, divided among several corporations. A plan or a monitoring rule that stops at that line would leave out two-thirds of the greenness loss measured here.
 
 ## Measuring a "no net loss" rule
 
-The EU's Nature Restoration Regulation (Regulation (EU) 2024/1991) requires member states to ensure no net loss of urban green space and urban tree canopy cover by 31 December 2030 compared with 2024, followed by an increasing trend, with progress measured every six years. A target like this is only as good as its measurement, and this case study shows three things that measurement has to handle:
+The EU's Nature Restoration Regulation (Regulation (EU) 2024/1991) requires member states to ensure no net loss of urban green space and urban tree canopy cover by 31 December 2030 compared with 2024, followed by an increasing trend, with progress measured every six years. A target like this is only as good as its measurement. This case study shows three things that measurement has to handle.
 
 - **Net figures hide where the change is.** In this district, loss (175.9 km²) and gain (172.6 km²) almost cancel. A district-level "no net loss" check would pass, while the 10–20 km band lost more than a tenth of its green cover.
 - **A noise floor.** Two composites of the same unchanged ground differ by up to about ±0.16 NDVI. Without a band set on ground that did not change, that noise is counted as loss or gain.
-- **Gains are the least certain part.** Vegetation follows the season's rain, so a greener year can look like new green space; 42% of the gain pixels here are built-up in 2025.
+- **Gains are the least certain part.** Vegetation follows the season's rain, so a greener year can look like new green space. 42% of the gain pixels here are built-up in 2025.
 
 ## Limits
 
-- **The noise band comes from built-up pixels.** Vegetation responds more to rainfall from year to year than concrete does. So the gains in the outer rings are the least certain result: part of them can be a greener season rather than more trees. 42% of the gain pixels are built-up in 2025, which points to gardens and trees maturing inside settlements, or to Dynamic World calling mixed suburbs built-up.
+- **The noise band comes from built-up pixels.** Vegetation responds more to rainfall from year to year than concrete does. So the gains in the outer rings are the least certain result. Part of them can be a greener season rather than more trees. 42% of the gain pixels are built-up in 2025, which points to gardens and trees maturing inside settlements, or to Dynamic World calling mixed suburbs built-up.
 - **Two dates, not a trend.** Water depends on the preceding monsoon, so the doubling of open water is a statement about January–April 2025 against January–April 2015, not about lake area in general.
 - **Greenness is not land use.** NDVI loss shows that vegetation signal disappeared. Dynamic World's 2025 label shows what is there now. There is no field validation.
 - **30 m pixels.** Small plots and narrow roads are mixed with their surroundings.
 
 ## My first version, and why I replaced it
 
-My first version compared two separate K-means classifications: Landsat 8 at 30 m for 2015 and Sentinel-2 at 10 m for 2025, each labelled by eye. It reported sparse vegetation falling 53% and dense vegetation rising 52%. That design could not support those numbers, for four reasons:
+My first version compared two separate K-means classifications, Landsat 8 at 30 m for 2015 and Sentinel-2 at 10 m for 2025, each labelled by eye. It reported sparse vegetation falling 53% and dense vegetation rising 52%. That design could not support those numbers, for four reasons.
 
 - About 503 of the 552 km² "loss" came from relabelling one 2015 cluster.
 - Clusters from two sensors do not mean the same thing.
