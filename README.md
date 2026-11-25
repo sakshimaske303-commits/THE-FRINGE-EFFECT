@@ -101,13 +101,13 @@ This version uses one sensor, one season and no classification of 2015 at all.
 
 ## References
 
-- datameet. (n.d.). *Municipal_Spatial_Data: Bangalore BBMP ward boundaries* [Data set]. GitHub.
-- Brown, C. F., Brumby, S. P., Guzder-Williams, B., et al. (2022). Dynamic World, near real-time global 10 m land use land cover mapping. *Scientific Data*, 9, 251.
-- Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, 17(3), 1217–1241.
-- Regulation (EU) 2024/1991 of the European Parliament and of the Council of 24 June 2024 on nature restoration. *Official Journal of the European Union*, L series.
-- Schott, J. R., Salvaggio, C., & Volchok, W. J. (1988). Radiometric scene normalization using pseudoinvariant features. *Remote Sensing of Environment*, 26(1), 1–16.
-- Tucker, C. J. (1979). Red and photographic infrared linear combinations for monitoring vegetation. *Remote Sensing of Environment*, 8(2), 127–150.
-- Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhance open water features in remotely sensed imagery. *International Journal of Remote Sensing*, 27(14), 3025–3033.
+- datameet. (n.d.). *Municipal_Spatial_Data: Bangalore BBMP ward boundaries* [Data set]. GitHub. [github.com/datameet/Municipal_Spatial_Data](https://github.com/datameet/Municipal_Spatial_Data)
+- Brown, C. F., Brumby, S. P., Guzder-Williams, B., et al. (2022). Dynamic World, near real-time global 10 m land use land cover mapping. *Scientific Data*, 9, 251. [https://doi.org/10.1038/s41597-022-01307-4](https://doi.org/10.1038/s41597-022-01307-4)
+- Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, 17(3), 1217–1241. [https://doi.org/10.1214/aos/1176347265](https://doi.org/10.1214/aos/1176347265)
+- Regulation (EU) 2024/1991 of the European Parliament and of the Council of 24 June 2024 on nature restoration and amending Regulation (EU) 2022/869. *Official Journal of the European Union*, L 2024/1991, 29 July 2024. [https://eur-lex.europa.eu/eli/reg/2024/1991/oj](https://eur-lex.europa.eu/eli/reg/2024/1991/oj)
+- Schott, J. R., Salvaggio, C., & Volchok, W. J. (1988). Radiometric scene normalization using pseudoinvariant features. *Remote Sensing of Environment*, 26(1), 1–16. [https://doi.org/10.1016/0034-4257(88)90116-2](https://doi.org/10.1016/0034-4257%2888%2990116-2)
+- Tucker, C. J. (1979). Red and photographic infrared linear combinations for monitoring vegetation. *Remote Sensing of Environment*, 8(2), 127–150. [https://doi.org/10.1016/0034-4257(79)90013-0](https://doi.org/10.1016/0034-4257%2879%2990013-0)
+- Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhance open water features in remotely sensed imagery. *International Journal of Remote Sensing*, 27(14), 3025–3033. [https://doi.org/10.1080/01431160600589179](https://doi.org/10.1080/01431160600589179)
 
 ## Declarations
 
