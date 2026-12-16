@@ -28,7 +28,7 @@ st.markdown("---")
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Greenness loss", f"{S['loss_km2']} km²", help="Beyond the noise band of the unchanged city core")
 c2.metric("Loss 10–25 km from the centre", f"{S['loss_share_10_25km']:.0%}")
-c3.metric(f"Peak ring ({S['peak_loss_ring']} km)", f"{S['peak_loss_pct']}%", help="Share of the ring that lost greenness; 2.5% expected by chance")
+c3.metric(f"Highest ring ({S['peak_loss_ring']} km)", f"{S['peak_loss_pct']}%", help="Share of the ring that lost greenness. 2.5% is expected by chance")
 c4.metric("Open water, Jan–Apr", f"{S['water_km2_2015']} → {S['water_km2_2025']} km²")
 
 st.markdown("<br>", unsafe_allow_html=True)
@@ -36,11 +36,12 @@ card("The question", """<p>Between 2015 and 2025, where did Bengaluru's land los
 and how does that change with distance from the city centre?</p>""", badge="Question")
 card("How I measured it", f"""<p>Landsat 8 surface reflectance for January–April of both years, with the same cloud
 mask and median composite. I matched 2015 to 2025 on solidly built-up pixels in the inner 5 km and used NDVI change in
-those same unchanged pixels as the noise floor: 95% of them lie between {S['core_band'][0]:+.2f} and {S['core_band'][1]:+.2f}.
+those same unchanged pixels as the noise floor. 95% of them lie between {S['core_band'][0]:+.2f} and {S['core_band'][1]:+.2f}.
 Only change outside that band counts. Dynamic World describes what the changed ground is in 2025.</p>""", badge="Method")
 now = S["loss_now_by_dynamic_world"]
 card("The answer", f"""<p>The loss forms a ring. {S['loss_share_10_25km']:.0%} of all greenness loss lies 10–25 km from the
-centre and it peaks in the {S['peak_loss_ring']} km ring ({S['peak_loss_pct']}% of the land, against 2.5% by chance).
+centre. It is highest in a 10–20 km band, where the {S['peak_loss_ring']} km ring lost {S['peak_loss_pct']}% of its land,
+against 2.5% by chance.
 {now['Built-up']:.0%} of the ground that lost greenness is built-up in 2025. The inner city barely changed, and beyond
 20 km gains outweigh losses.</p>""", badge="Finding")
 
@@ -61,7 +62,7 @@ st.markdown(
         <p style='font-size:1.8rem; font-weight:800; color:{YELLOW}; margin-bottom:4px;'>Sakshi D. Maske</p>
         <a href='https://github.com/sakshimaske303-commits/THE-FRINGE-EFFECT' target='_blank' class='fe-footer-link'
            style='display:inline-block; background-color:{RED}; padding:10px 24px; border-radius:8px; text-decoration:none;'>
-           <span style='color:{CREAM} !important; font-weight:700;'>Code and data on GitHub</span></a>
+           <span style='color:{CREAM} !important; font-weight:700;'>Code and results on GitHub</span></a>
     </div>
     """,
     unsafe_allow_html=True,

@@ -21,8 +21,8 @@ card("What the variants show", """<p>Without radiometric matching, or with a 7.5
 With a stricter 1–99% band every value roughly halves, because chance is then 1%, but the peak stays at 15–20 km.</p>""",
      badge="Check 2")
 card("Limits", """<ul>
-<li>The noise band comes from built-up pixels; vegetation varies more with rainfall, so gains in the outer rings are the least certain.</li>
-<li>Two dates, not a trend: open water depends on the preceding monsoon.</li>
+<li>The noise band comes from built-up pixels. Vegetation varies more with rainfall, so gains in the outer rings are the least certain.</li>
+<li>Two dates, not a trend. Open water depends on the preceding monsoon.</li>
 <li>Dynamic World labels describe 2025 only, and there is no field validation.</li>
 <li>30 m pixels mix small plots and narrow roads with their surroundings.</li></ul>""", badge="Limits")
 card("My first version", """<p>It compared two separate K-means classifications from Landsat 8 (2015) and Sentinel-2

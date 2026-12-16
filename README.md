@@ -20,12 +20,12 @@ The loss forms a ring. 80% of all greenness loss lies 10–25 km from the centre
 
 1. **One sensor, one season.** I use Landsat 8 surface reflectance for January–April 2015 and January–April 2025, with the same cloud mask and median composite (`scripts/00_gee_export.js`). The study area is fully covered in both years.
 2. **Radiometric matching.** The 2025 composite is slightly darker than the 2015 one, even over unchanged city blocks. I match 2015 to 2025 band by band on pseudo-invariant pixels (Schott et al., 1988). These are 73,964 pixels that are solidly built-up in the inner 5 km. The fit is a reduced major axis, which keeps the spread of each band.
-3. **A noise floor from ground that did not change.** NDVI change in those same core pixels shows how much two composites differ when nothing happens. 95% of them lie between −0.16 and +0.15. A pixel elsewhere counts as greenness loss or gain only outside that band. By construction, 2.5% of unchanged land falls on each side by chance.
+3. **A noise floor from ground that did not change.** The change in NDVI (Tucker, 1979) in those same core pixels shows how much two composites differ when nothing happens. 95% of them lie between −0.16 and +0.15. A pixel elsewhere counts as greenness loss or gain only outside that band. By construction, 2.5% of unchanged land falls on each side by chance.
 4. **Rings.** I count loss and gain in 5 km rings around Vidhana Soudha.
 5. **What the changed ground is now.** Dynamic World (Brown et al., 2022) gives the 2025 land-cover label of each changed pixel. I use it only to describe the 2025 state, never for 2015.
 6. **Open water.** Water is counted where MNDWI > 0 (Xu, 2006) in each year.
 
-I run the whole analysis with one command, `python run_all.py`, on the three exported tifs in `data/`.
+I run the whole analysis with one command, `python run_all.py`, on the three exported tifs in `data/`. The two Landsat tifs are about 60 MB each, so `data/` is not in the repository. `scripts/00_gee_export.js` exports them again from Earth Engine.
 
 ## How I checked it
 
@@ -35,7 +35,7 @@ I run the whole analysis with one command, `python run_all.py`, on the three exp
 
 ## How sure the ring is
 
-Neighbouring pixels are not independent. A new layout or a quarry covers many of them at once, so if I count 30 m pixels as separate draws, the ring shares look far more precise than they are. I resample square blocks of 1.5 km within each ring, 2,000 times (`scripts/04_policy_checks.py`, `outputs/ring_ci.csv`).
+Neighbouring pixels are not independent. A new layout or a quarry covers many of them at once, so if I count 30 m pixels as separate draws, the ring shares look far more precise than they are. I resample square blocks of 1.5 km within each ring, 2,000 times. This is a block bootstrap (Künsch, 1989). The code is in `scripts/04_policy_checks.py` and the intervals in `outputs/ring_ci.csv`.
 
 | Distance from the centre | 0–5 | 5–10 | 10–15 | 15–20 | 20–25 | 25–30 | 30–35 | 35–40 km |
 |---|---|---|---|---|---|---|---|---|

@@ -11,3 +11,8 @@ with open(os.path.join(OUT, "summary.json")) as f:
 RINGS = pd.read_csv(os.path.join(OUT, "rings.csv"))
 VARIANTS = pd.read_csv(os.path.join(OUT, "rings_variants.csv"))
 NORMALISATION = pd.read_csv(os.path.join(OUT, "radiometric_normalisation.csv"))
+RING_CI = pd.read_csv(os.path.join(OUT, "ring_ci.csv"))
+BBMP_EDGE = pd.read_csv(os.path.join(OUT, "bbmp_edge.csv"))
+BBMP_SAME = pd.read_csv(os.path.join(OUT, "bbmp_same_distance.csv"))
+with open(os.path.join(OUT, "policy_checks.json")) as f:
+    P = json.load(f)
