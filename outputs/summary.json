@@ -27,5 +27,14 @@
   "peak_loss_pct": 11.5,
   "loss_share_10_25km": 0.795,
   "water_km2_2015": 13.3,
-  "water_km2_2025": 28.8
+  "water_km2_2025": 28.8,
+  "net_change_km2": -3.3,
+  "loss_to_water_km2": 17.4,
+  "built_up_share_of_district_2025": 0.6,
+  "cropland_band": [
+    -0.26,
+    0.21
+  ],
+  "band_10_20_loss_pct_of_land": 10.9,
+  "band_10_20_loss_pct_of_vegetated_2015": 15.1
 }

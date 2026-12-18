@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 from scipy.ndimage import maximum_filter, minimum_filter
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CLASSES, DW_TO_CLASS, OUT, RING_KM, distance_km, read_raster
 
 BUILT = CLASSES.index("Built-up")
@@ -33,7 +35,7 @@ def mndwi(sr):
     return (sr[1] - sr[4]) / (sr[1] + sr[4])
 
 
-def ring_table(dn, lo, hi, common, ring, lab, px):
+def ring_table(dn, lo, hi, common, ring, lab, px, veg15=None, w25=None):
     rows = []
     for r in range(ring[common].max() + 1):
         m = common & (ring == r)
@@ -47,7 +49,12 @@ def ring_table(dn, lo, hi, common, ring, lab, px):
             "gain_pct": round(100 * gain.sum() / m.sum(), 1), "gain_km2": round(gain.sum() * px, 1),
             "loss_built_up_2025_pct": round(100 * float((lab[loss] == BUILT).mean()), 1) if loss.any() else None,
             "gain_trees_2025_pct": round(100 * float((lab[gain] == CLASSES.index("Trees")).mean()), 1) if gain.any() else None,
+            "land_built_up_2025_pct": round(100 * float((lab[m] == BUILT).mean()), 1),
+            "full_ring_covered_pct": round(100 * m.sum() * px / (np.pi * (((r + 1) * RING_KM) ** 2 - (r * RING_KM) ** 2)), 0),
         })
+        if veg15 is not None:
+            rows[-1]["loss_pct_of_vegetated_2015"] = round(100 * float((loss & veg15).sum() / max((m & veg15).sum(), 1)), 1)
+            rows[-1]["loss_to_water_km2"] = round(float((loss & w25).sum() * px), 1)
     return pd.DataFrame(rows)
 
 
@@ -78,7 +85,9 @@ def main():
     print(f"\nNDVI change in that unchanged core: 95% of pixels between {lo:+.3f} and {hi:+.3f}")
     print("A pixel counts as greenness loss or gain only outside that band (2.5% each way expected by chance).")
 
-    R = ring_table(dn, lo, hi, common, ring, lab, px)
+    w25_ = common & (mndwi(x25[:6]) > 0)
+    veg15 = common & (ndvi(sr15) > 0.3)   # vegetated in 2015 (after matching), for the green-cover denominator
+    R = ring_table(dn, lo, hi, common, ring, lab, px, veg15, w25_)
     R.to_csv(os.path.join(OUT, "rings.csv"), index=False)
     pd.set_option("display.width", 220)
     print("\n" + R.to_string(index=False))
@@ -91,6 +100,13 @@ def main():
         dv, l2, h2, _, _ = run(ck, nm, bd)
         t = ring_table(dv, l2, h2, common, ring, lab, px)
         V.append(t.assign(variant=name)[["variant", "ring_km", "loss_pct", "gain_pct"]])
+    # a wider band set on vegetation: uniform open vegetation and cropland pixels anywhere in the district.
+    # Part of their spread is real change, so this band is conservative (too wide), not a true noise level.
+    crop = pure & common & (lab == CLASSES.index("Open vegetation and cropland"))
+    l3, h3 = np.percentile(dn[crop], [2.5, 97.5])
+    t = ring_table(dn, l3, h3, common, ring, lab, px)
+    V.append(t.assign(variant="band from cropland pixels")[["variant", "ring_km", "loss_pct", "gain_pct"]])
+    print(f"Band from uniform cropland/open-vegetation pixels: {l3:+.3f} to {h3:+.3f}")
     V = pd.concat(V)
     V.to_csv(os.path.join(OUT, "rings_variants.csv"), index=False)
     print("\nLoss % by ring under each variant:")
@@ -98,6 +114,12 @@ def main():
 
     loss, gain = common & (dn < lo), common & (dn > hi)
     w15, w25 = common & (mndwi(sr15) > 0), common & (mndwi(x25[:6]) > 0)
+    noise = []
+    for i, cname in enumerate(CLASSES):
+        m = pure & common & (lab == i)
+        noise.append({"class_2025": cname, "uniform_pixels": int(m.sum()), "loss_pct": round(100 * float(loss[m].mean()), 1),
+                      "gain_pct": round(100 * float(gain[m].mean()), 1), "median_dndvi": round(float(np.median(dn[m])), 3)})
+    pd.DataFrame(noise).to_csv(os.path.join(OUT, "class_noise.csv"), index=False)
     peak = R.loc[R.loss_pct.idxmax()]
     s = {
         "district_km2": round(d["inside"].sum() * px, 1), "common_km2": round(common.sum() * px, 1),
@@ -110,6 +132,12 @@ def main():
         "peak_loss_ring": peak.ring_km, "peak_loss_pct": float(peak.loss_pct),
         "loss_share_10_25km": round(float(loss[(dist >= 10) & (dist < 25)].sum() / loss.sum()), 3),
         "water_km2_2015": round(w15.sum() * px, 1), "water_km2_2025": round(w25.sum() * px, 1),
+        "net_change_km2": round((gain.sum() - loss.sum()) * px, 1),
+        "loss_to_water_km2": round(float((loss & w25).sum() * px), 1),
+        "built_up_share_of_district_2025": round(float((lab[common] == BUILT).mean()), 3),
+        "cropland_band": [round(float(l3), 3), round(float(h3), 3)],
+        "band_10_20_loss_pct_of_land": round(100 * float(loss[(dist >= 10) & (dist < 20)].sum() / (common & (dist >= 10) & (dist < 20)).sum()), 1),
+        "band_10_20_loss_pct_of_vegetated_2015": round(100 * float((loss & veg15 & (dist >= 10) & (dist < 20)).sum() / (veg15 & (dist >= 10) & (dist < 20)).sum()), 1),
     }
     with open(os.path.join(OUT, "summary.json"), "w") as f:
         json.dump(s, f, indent=2)
@@ -121,7 +149,7 @@ def main():
     print("What gained-greenness ground is in 2025 (Dynamic World):", s["gain_now_by_dynamic_world"])
     print(f"Open water (MNDWI > 0): {s['water_km2_2015']} km2 in 2015, {s['water_km2_2025']} km2 in 2025")
     np.savez_compressed(os.path.join(OUT, "change.npz"), dndvi=dn.astype(np.float32), loss=loss, gain=gain,
-                        water2015=w15, water2025=w25, common=common, dw_class=lab)
+                        water2015=w15, water2025=w25, common=common, dw_class=lab, pif=pif, band=np.array([lo, hi]))
     print("Saved rings.csv, rings_variants.csv, radiometric_normalisation.csv, summary.json, change.npz")
 
 

@@ -1,0 +1,6 @@
+class_2025,uniform_pixels,loss_pct,gain_pct,median_dndvi
+Water,25557,58.1,14.1,-0.237
+Trees,187638,0.9,14.6,0.054
+Open vegetation and cropland,230492,7.1,7.2,0.015
+Built-up,1215298,8.9,4.7,-0.013
+Bare ground,6078,36.7,1.2,-0.115

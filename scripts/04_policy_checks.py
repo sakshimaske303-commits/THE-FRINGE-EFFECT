@@ -11,6 +11,8 @@ import pandas as pd
 from rasterio.features import geometry_mask
 from scipy.ndimage import distance_transform_edt
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BASE, OUT, RING_KM, distance_km, read_raster
 
 BBMP = os.path.join(BASE, "boundary", "BBMP_wards_2012.geojson")  # 198 wards, the BBMP limit for 2015-2025
@@ -28,9 +30,31 @@ def boot(sel, rows, cols, loss, block):
     return np.percentile(draws, [2.5, 97.5]), len(ids)
 
 
+def boot_joint(sel, rows, cols, dn, pif, block, draws=1000, seed=SEED):
+    """95% interval for a loss share that also resamples the noise band: each draw redraws the
+    reference pixels (in blocks) to set a new lower threshold, then redraws the ring's blocks"""
+    rng = np.random.default_rng(seed)
+    pb = (rows[pif] // block) * 100000 + (cols[pif] // block)
+    pid, pinv = np.unique(pb, return_inverse=True)
+    pvals = [np.sort(dn[pif][pinv == k]) for k in range(len(pid))]
+    sb = (rows[sel] // block) * 100000 + (cols[sel] // block)
+    sid, sinv = np.unique(sb, return_inverse=True)
+    svals = [np.sort(dn[sel][sinv == k]) for k in range(len(sid))]
+    n = np.array([len(v) for v in svals])
+    out = []
+    for _ in range(draws):
+        ref = np.concatenate([pvals[k] for k in rng.integers(0, len(pid), len(pid))])
+        lo = np.percentile(ref, 2.5)
+        k = rng.integers(0, len(sid), len(sid))
+        hits = np.array([np.searchsorted(svals[j], lo) for j in k])
+        out.append(hits.sum() / n[k].sum())
+    return np.percentile(out, [2.5, 97.5])
+
+
 def main():
     c = np.load(os.path.join(OUT, "change.npz"))
     common, loss, gain = c["common"], c["loss"] & c["common"], c["gain"] & c["common"]
+    dn, pif = c["dndvi"], c["pif"]
     _, prof = read_raster("FE_DW_2025")
     px = abs(prof["transform"].a * prof["transform"].e) / 1e6
     rows, cols = np.indices(common.shape)
@@ -45,9 +69,11 @@ def main():
             continue
         (lo, hi), nb = boot(s, rows, cols, loss, BLOCK_PX)
         (lo3, hi3), nb3 = boot(s, rows, cols, loss, 2 * BLOCK_PX)
+        jlo, jhi = boot_joint(s, rows, cols, dn, pif, BLOCK_PX)
         ci.append({"ring_km": f"{r * RING_KM}-{(r + 1) * RING_KM}", "loss_pct": round(100 * loss[s].mean(), 1),
                    "ci_low": round(100 * lo, 1), "ci_high": round(100 * hi, 1), "blocks": nb,
-                   "ci_low_3km": round(100 * lo3, 1), "ci_high_3km": round(100 * hi3, 1), "blocks_3km": nb3})
+                   "ci_low_3km": round(100 * lo3, 1), "ci_high_3km": round(100 * hi3, 1), "blocks_3km": nb3,
+                   "ci_low_joint": round(100 * jlo, 1), "ci_high_joint": round(100 * jhi, 1)})
     ci = pd.DataFrame(ci)
 
     # 2. loss by signed distance to the BBMP boundary (negative = inside)
@@ -59,8 +85,10 @@ def main():
         s = common & (sd >= a) & (sd < a + 2)
         if s.sum() * px < 5:
             continue
+        (elo, ehi), _ = boot(s, rows, cols, loss, BLOCK_PX)
         edge.append({"band_km": f"{a} to {a + 2}", "side": "inside" if a + 2 <= 0 else "outside",
                      "area_km2": round(s.sum() * px, 1), "loss_pct": round(100 * loss[s].mean(), 1),
+                     "ci_low": round(100 * elo, 1), "ci_high": round(100 * ehi, 1),
                      "gain_pct": round(100 * gain[s].mean(), 1)})
     edge = pd.DataFrame(edge)
 
@@ -70,9 +98,12 @@ def main():
         s = common & (dist >= a) & (dist < a + 2)
         i, o = s & bbmp, s & ~bbmp
         if i.sum() * px >= 5 and o.sum() * px >= 5:
+            (ilo, ihi), _ = boot(i, rows, cols, loss, BLOCK_PX)
+            (olo, ohi), _ = boot(o, rows, cols, loss, BLOCK_PX)
             same.append({"centre_km": f"{a}-{a + 2}", "inside_km2": round(i.sum() * px, 1),
-                         "inside_loss_pct": round(100 * loss[i].mean(), 1), "outside_km2": round(o.sum() * px, 1),
-                         "outside_loss_pct": round(100 * loss[o].mean(), 1)})
+                         "inside_loss_pct": round(100 * loss[i].mean(), 1), "inside_ci": f"{100 * ilo:.1f}-{100 * ihi:.1f}",
+                         "outside_km2": round(o.sum() * px, 1),
+                         "outside_loss_pct": round(100 * loss[o].mean(), 1), "outside_ci": f"{100 * olo:.1f}-{100 * ohi:.1f}"})
     same = pd.DataFrame(same)
 
     band = common & (sd >= -4) & (sd < 4)
@@ -95,12 +126,14 @@ def main():
     fig, ax = plt.subplots(figsize=(9, 4))
     mid = [int(b.split(" to ")[0]) + 1 for b in edge.band_km]
     ax.bar(mid, edge.loss_pct, width=1.7, color=["#8a9bb0" if m < 0 else "#e0702a" for m in mid])
+    ax.errorbar(mid, edge.loss_pct, yerr=[edge.loss_pct - edge.ci_low, edge.ci_high - edge.loss_pct],
+                fmt="none", ecolor="#333", capsize=2, lw=0.9)
     ax.axvline(0, color="black", lw=1.2)
     ax.axhline(2.5, color="grey", ls="--", lw=1)
     ax.text(-0.3, edge.loss_pct.max() * 0.97, "BBMP boundary", fontsize=9, ha="right")
     ax.text(mid[0] - 0.8, 2.8, "2.5% by chance", fontsize=8, color="grey")
     ax.set(xlabel="Distance from the BBMP boundary (km; negative = inside)", ylabel="Share of land that lost greenness (%)",
-           title="Greenness loss 2015-2025 by distance from the municipal boundary")
+           title="Greenness loss 2015-2025 by distance from the BBMP boundary (whiskers: 95% block-bootstrap interval)")
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "bbmp_edge.png"), dpi=150)

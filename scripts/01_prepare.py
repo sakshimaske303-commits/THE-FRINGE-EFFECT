@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from rasterio.features import geometry_mask
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BANDS, BOUNDARY, NODATA, OUT, read_raster
 
 os.makedirs(OUT, exist_ok=True)
